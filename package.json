@@ -1,0 +1,9 @@
+{
+  "name": "black-road",
+  "version": "1.0.0",
+  "description": "Сайт BLACK ROAD — укладка асфальта",
+  "scripts": {
+    "start": "cd backend && node server.js",
+    "dev": "cd backend && nodemon server.js"
+  }
+}
