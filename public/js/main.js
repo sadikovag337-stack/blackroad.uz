@@ -155,9 +155,10 @@
     let lastTotal = null;
 
     function renderPrice() {
+        const formatNum = window.I18N ? window.I18N.formatNumber : String;
         calcPrice.textContent = lastTotal === null
             ? '—'
-            : `${window.I18N.formatNumber(lastTotal)} ${t('calc_currency')}`;
+            : `${formatNum(lastTotal)} ${t('calc_currency')}`;
     }
 
     function showCalcError(message) {

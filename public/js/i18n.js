@@ -198,11 +198,17 @@
 
     window.I18N = { t, setLang, formatNumber, getLang: () => current, translations };
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function initI18n() {
         document.querySelectorAll('.lang-btn').forEach(btn => {
             btn.addEventListener('click', () => setLang(btn.dataset.lang));
         });
         const saved = safeStorage('get');
         setLang(translations[saved] ? saved : 'ru');
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initI18n);
+    } else {
+        initI18n();
+    }
 })();
