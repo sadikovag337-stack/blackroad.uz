@@ -25,7 +25,10 @@ app.use('/api/calculator', calculatorRoutes);
 
 // Обработка 404
 app.use((req, res) => {
-    res.status(404).json({ error: 'Маршрут не найден' });
+    if (req.path.startsWith('/api/')) {
+        return res.status(404).json({ success: false, error: 'Маршрут не найден' });
+    }
+    res.sendFile(path.join(__dirname, '../public/index.html'));
 });
 
 // Глобальный обработчик ошибок

@@ -19,10 +19,32 @@ const translations = {
         // ... и все остальные переводы
     },
     uz: {
-        // ... узбекские переводы
+        home: 'Bosh sahifa',
+        catalog: 'Katalog',
+        services: 'Xizmatlar',
+        about: 'Biz haqimizda',
+        contacts: 'Kontaktlar',
+        badge: 'PROFESSIONAL ASFALTLASH',
+        banner_desc: 'O‘zbekistonda sifatli asfalt, yo‘l qurilishi va gidroizolyatsiya. 2010-yildan beri ishlaymiz.',
+        order_now: 'Hozir buyurtma berish',
+        our_works: 'Bizning ishlar',
+        years: 'yillik tajriba',
+        projects: 'loyiha',
+        clients: 'mamnun mijoz'
     },
     en: {
-        // ... английские переводы
+        home: 'Home',
+        catalog: 'Catalog',
+        services: 'Services',
+        about: 'About',
+        contacts: 'Contacts',
+        badge: 'PROFESSIONAL PAVING',
+        banner_desc: 'High-quality asphalt, road construction and waterproofing in Uzbekistan. Working since 2010.',
+        order_now: 'Order now',
+        our_works: 'Our works',
+        years: 'years of experience',
+        projects: 'projects',
+        clients: 'happy clients'
     }
 };
 

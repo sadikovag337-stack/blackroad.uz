@@ -26,6 +26,13 @@ router.post('/', validateContact, async (req, res) => {
         }
 
         const { name, phone, message = '' } = req.body;
+        if (!BOT_TOKEN || !CHAT_ID) {
+            console.error('Telegram-конфигурация отсутствует');
+            return res.status(503).json({
+                success: false,
+                error: 'Сервис временно недоступен'
+            });
+        }
 
         // Формируем красивое сообщение
         const text = `
