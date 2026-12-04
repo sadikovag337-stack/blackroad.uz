@@ -1,74 +1,38 @@
+'use strict';
+
 const express = require('express');
+const { validateContact, buildTelegramText, sendToTelegram } = require('../lib/contact');
+
 const router = express.Router();
-const axios = require('axios');
-const { body, validationResult } = require('express-validator');
 
-const BOT_TOKEN = process.env.BOT_TOKEN;
-const CHAT_ID = process.env.CHAT_ID;
+async function contactHandler(req, res) {
+    // Honeypot: настоящие пользователи это поле не видят и не заполняют.
+    if (req.body && req.body.website) {
+        return res.json({ success: true });
+    }
 
-// ============ ВАЛИДАЦИЯ ============
-const validateContact = [
-    body('name').trim().notEmpty().withMessage('Имя обязательно').isLength({ min: 2, max: 50 }),
-    body('phone').trim().notEmpty().withMessage('Телефон обязателен')
-        .matches(/^[\+\d\s\-\(\)]{7,20}$/).withMessage('Неверный формат телефона')
-];
+    const result = validateContact(req.body);
+    if (!result.ok) {
+        return res.status(400).json({ success: false, error: result.errors[0], errors: result.errors });
+    }
 
-// ============ ОТПРАВКА В TELEGRAM ============
-router.post('/', validateContact, async (req, res) => {
+    const token = process.env.BOT_TOKEN;
+    const chatId = process.env.CHAT_ID;
+    if (!token || !chatId) {
+        console.error('Не заданы BOT_TOKEN / CHAT_ID');
+        return res.status(503).json({ success: false, error: 'Сервис временно недоступен' });
+    }
+
     try {
-        // Проверка валидации
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            return res.status(400).json({ 
-                success: false, 
-                errors: errors.array().map(e => e.msg) 
-            });
-        }
-
-        const { name, phone, message = '' } = req.body;
-        if (!BOT_TOKEN || !CHAT_ID) {
-            console.error('Telegram-конфигурация отсутствует');
-            return res.status(503).json({
-                success: false,
-                error: 'Сервис временно недоступен'
-            });
-        }
-
-        // Формируем красивое сообщение
-        const text = `
-📩 Новая заявка с сайта BLACK ROAD
-
-👤 Имя: ${name}
-📞 Телефон: ${phone}
-${message ? `📝 Сообщение: ${message}` : ''}
-
-🕐 ${new Date().toLocaleString('ru-RU')}
-        `;
-
-        // Отправка в Telegram
-        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
-        const response = await axios.post(url, {
-            chat_id: CHAT_ID,
-            text: text,
-            parse_mode: 'HTML'
-        });
-
-        if (response.data.ok) {
-            res.status(200).json({ 
-                success: true, 
-                message: 'Заявка успешно отправлена!' 
-            });
-        } else {
-            throw new Error('Ошибка Telegram API');
-        }
-
+        await sendToTelegram({ token, chatId, text: buildTelegramText(result.data) });
+        return res.json({ success: true });
     } catch (error) {
         console.error('Ошибка отправки в Telegram:', error.message);
-        res.status(500).json({ 
-            success: false, 
-            error: 'Ошибка сервера. Попробуйте позже.' 
-        });
+        return res.status(502).json({ success: false, error: 'Не удалось отправить заявку. Попробуйте позже.' });
     }
-});
+}
+
+router.post('/', contactHandler);
 
 module.exports = router;
+module.exports.contactHandler = contactHandler;

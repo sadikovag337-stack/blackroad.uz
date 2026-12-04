@@ -1,0 +1,51 @@
+'use strict';
+
+// Цена за 1 м² в сумах
+const WORK_PRICES = {
+    road: 45000,
+    yard: 35000,
+    sidewalk: 30000,
+    repair: 25000
+};
+
+// Доплата за материал, сум/м²
+const MATERIAL_EXTRA = {
+    asphalt: 0,
+    crushed: 5000,
+    bitumen: 3000
+};
+
+const MAX_AREA = 100000;
+
+/**
+ * Валидирует вход и считает стоимость.
+ * Возвращает { ok: true, data } или { ok: false, errors: [] }.
+ */
+function calculate(input) {
+    const { workType, material } = input || {};
+    const errors = [];
+
+    const areaNum = Number(input && input.area);
+    const areaOk = Number.isInteger(areaNum) && areaNum >= 1 && areaNum <= MAX_AREA;
+
+    if (!Object.prototype.hasOwnProperty.call(WORK_PRICES, workType)) errors.push('Неверный тип работ');
+    if (!Object.prototype.hasOwnProperty.call(MATERIAL_EXTRA, material)) errors.push('Неверный материал');
+    if (!areaOk) errors.push(`Площадь должна быть целым числом от 1 до ${MAX_AREA}`);
+
+    if (errors.length) return { ok: false, errors };
+
+    const pricePerM2 = WORK_PRICES[workType] + MATERIAL_EXTRA[material];
+    return {
+        ok: true,
+        data: {
+            workType,
+            material,
+            area: areaNum,
+            basePrice: pricePerM2,
+            total: pricePerM2 * areaNum,
+            currency: 'сум'
+        }
+    };
+}
+
+module.exports = { calculate, WORK_PRICES, MATERIAL_EXTRA, MAX_AREA };

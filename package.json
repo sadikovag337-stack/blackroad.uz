@@ -1,10 +1,13 @@
 {
   "name": "black-road",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Сайт BLACK ROAD — укладка асфальта",
+  "private": true,
+  "engines": { "node": ">=18" },
   "scripts": {
-    "start": "cd backend && node server.js",
-    "dev": "cd backend && nodemon server.js",
-    "check": "npm --prefix backend install --ignore-scripts --dry-run"
+    "install:backend": "npm --prefix backend install",
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "test": "npm --prefix backend test"
   }
 }

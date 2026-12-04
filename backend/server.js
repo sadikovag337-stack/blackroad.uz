@@ -1,41 +1,50 @@
+'use strict';
+
 require('dotenv').config();
+
 const express = require('express');
-const cors = require('cors');
 const path = require('path');
 
-// Импорт маршрутов
 const contactRoutes = require('./routes/contact');
 const calculatorRoutes = require('./routes/calculator');
 const errorHandler = require('./middleware/errorHandler');
+const rateLimit = require('./middleware/rateLimit');
+const security = require('./middleware/security');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
-// ============ MIDDLEWARE ============
-app.use(cors()); // Разрешаем запросы с фронтенда
-app.use(express.json()); // Парсим JSON
-app.use(express.urlencoded({ extended: true })); // Парсим form-data
+app.disable('x-powered-by');
+app.set('trust proxy', 1); // за прокси (Vercel и т.п.) req.ip — реальный IP клиента
 
-// Раздача статичных файлов (фронтенд)
-app.use(express.static(path.join(__dirname, '../public')));
+app.use(security);
+app.use(express.json({ limit: '10kb' }));
 
-// ============ МАРШРУТЫ ============
-app.use('/api/contact', contactRoutes);
-app.use('/api/calculator', calculatorRoutes);
+// Статика (фронтенд). Фронтенд и API на одном origin, поэтому CORS не нужен.
+app.use(express.static(PUBLIC_DIR, { maxAge: '1h', extensions: ['html'] }));
 
-// Обработка 404
+// API
+app.use('/api/contact', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, message: 'Слишком много заявок. Попробуйте позже.' }), contactRoutes);
+app.use('/api/calculator', rateLimit({ windowMs: 60 * 1000, max: 60 }), calculatorRoutes);
+
+app.get('/api/health', (req, res) => res.json({ success: true }));
+
+// 404
 app.use((req, res) => {
     if (req.path.startsWith('/api/')) {
         return res.status(404).json({ success: false, error: 'Маршрут не найден' });
     }
-    res.sendFile(path.join(__dirname, '../public/index.html'));
+    res.status(404).sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
-// Глобальный обработчик ошибок
 app.use(errorHandler);
 
-// ============ ЗАПУСК СЕРВЕРА ============
-app.listen(PORT, () => {
-    console.log(`🚀 Сервер BLACK ROAD запущен на порту ${PORT}`);
-    console.log(`📍 http://localhost:${PORT}`);
-});
+// Локальный запуск: node server.js. На Vercel приложение импортируется как функция.
+if (require.main === module) {
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+        console.log(`🚀 Сервер BLACK ROAD запущен: http://localhost:${PORT}`);
+    });
+}
+
+module.exports = app;

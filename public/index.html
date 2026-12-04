@@ -4,47 +4,54 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="BLACK ROAD — профессиональная укладка асфальта, строительство дорог и благоустройство в Узбекистане.">
+    <meta name="theme-color" content="#111418">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="BLACK ROAD — асфальтирование и дорожные работы">
+    <meta property="og:description" content="Профессиональная укладка асфальта, строительство дорог и благоустройство в Узбекистане.">
     <title>BLACK ROAD — асфальтирование и дорожные работы</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23f5c400'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='28' font-weight='800' text-anchor='middle' fill='%23111'%3EBR%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+    <a class="skip-link" href="#main" data-lang-key="skip">Перейти к содержимому</a>
+
     <header class="header">
         <div class="container header-inner">
-            <a class="logo" href="#home" aria-label="BLACK ROAD — на главную"><span class="logo-mark">BR</span><span>BLACK <b>ROAD</b></span></a>
-            <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span><span></span></button>
-            <nav class="nav" id="nav" aria-label="Основная навигация">
-                <a href="#home" data-lang-key="home">Главная</a>
-                <a href="#services" data-lang-key="services">Услуги</a>
-                <a href="#works" data-lang-key="our_works">Наши работы</a>
-                <a href="#about" data-lang-key="about">О нас</a>
-                <a href="#contacts" data-lang-key="contacts">Контакты</a>
+            <a class="logo" href="#home" data-lang-aria="aria_logo" aria-label="BLACK ROAD — на главную"><span class="logo-mark">BR</span><span>BLACK <b>ROAD</b></span></a>
+            <button class="burger" id="burger" type="button" data-lang-aria="aria_burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+            <nav class="nav" id="nav" data-lang-aria="aria_nav" aria-label="Основная навигация">
+                <a href="#home" data-lang-key="nav_home">Главная</a>
+                <a href="#services" data-lang-key="nav_services">Услуги</a>
+                <a href="#works" data-lang-key="nav_works">Наши работы</a>
+                <a href="#about" data-lang-key="nav_about">О нас</a>
+                <a href="#contacts" data-lang-key="nav_contacts">Контакты</a>
             </nav>
-            <div class="languages" aria-label="Выбор языка">
-                <button class="lang-btn active" type="button" data-lang="ru">RU</button>
-                <button class="lang-btn" type="button" data-lang="uz">UZ</button>
-                <button class="lang-btn" type="button" data-lang="en">EN</button>
+            <div class="languages" role="group" data-lang-aria="aria_lang" aria-label="Выбор языка">
+                <button class="lang-btn active" type="button" data-lang="ru" aria-pressed="true">RU</button>
+                <button class="lang-btn" type="button" data-lang="uz" aria-pressed="false">UZ</button>
+                <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
             </div>
         </div>
     </header>
 
-    <main>
+    <main id="main">
         <section class="hero" id="home">
             <div class="container hero-grid">
                 <div class="hero-content">
-                    <span class="eyebrow" data-lang-key="badge">ПРОФЕССИОНАЛЬНАЯ УКЛАДКА</span>
-                    <h1>Асфальтируем <span>дороги будущего</span></h1>
-                    <p data-lang-key="banner_desc">Качественный асфальт, укладка дорог и гидроизоляция в Узбекистане. Работаем с 2010 года.</p>
+                    <span class="eyebrow" data-lang-key="hero_badge">ПРОФЕССИОНАЛЬНАЯ УКЛАДКА</span>
+                    <h1><span data-lang-key="hero_title_1">Асфальтируем</span> <span class="accent" data-lang-key="hero_title_2">дороги будущего</span></h1>
+                    <p data-lang-key="hero_desc">Качественный асфальт, укладка дорог и гидроизоляция в Узбекистане. Работаем с 2010 года.</p>
                     <div class="hero-actions">
-                        <a class="btn btn-primary" href="#contacts" data-lang-key="order_now">Заказать сейчас</a>
+                        <a class="btn btn-primary" href="#contacts" data-lang-key="hero_order">Заказать сейчас</a>
                         <a class="btn btn-secondary" href="tel:+998900000000">+998 90 000 00 00</a>
                     </div>
                 </div>
                 <div class="hero-card">
                     <div class="hero-road"></div>
                     <div class="banner-stats">
-                        <div><strong class="counter" data-target="15">0</strong><span data-lang-key="years">лет опыта</span></div>
-                        <div><strong class="counter" data-target="320">0</strong><span data-lang-key="projects">проектов</span></div>
-                        <div><strong class="counter" data-target="98">0</strong><span data-lang-key="clients">довольных клиентов</span></div>
+                        <div><strong class="counter" data-target="15">15</strong><span data-lang-key="stats_years">лет опыта</span></div>
+                        <div><strong class="counter" data-target="320">320</strong><span data-lang-key="stats_projects">проектов</span></div>
+                        <div><strong class="counter" data-target="98">98</strong><span data-lang-key="stats_clients">довольных клиентов</span></div>
                     </div>
                 </div>
             </div>
@@ -52,27 +59,27 @@
 
         <section class="section" id="services">
             <div class="container">
-                <div class="section-heading"><span class="eyebrow">НАШИ ВОЗМОЖНОСТИ</span><h2>Профессиональные дорожные работы</h2></div>
+                <div class="section-heading"><span class="eyebrow" data-lang-key="services_eyebrow">НАШИ ВОЗМОЖНОСТИ</span><h2 data-lang-key="services_title">Профессиональные дорожные работы</h2></div>
                 <div class="category-grid">
-                    <article class="category-item"><span>01</span><h3>Строительство дорог</h3><p>Новая дорога с подготовкой основания и качественным покрытием.</p></article>
-                    <article class="category-item"><span>02</span><h3>Асфальтирование дворов</h3><p>Парковки, придворные территории и внутриквартальные проезды.</p></article>
-                    <article class="category-item"><span>03</span><h3>Тротуары</h3><p>Благоустройство пешеходных зон и подъездов.</p></article>
-                    <article class="category-item"><span>04</span><h3>Ремонт покрытия</h3><p>Ямочный ремонт и восстановление изношенного асфальта.</p></article>
+                    <article class="category-item"><span>01</span><h3 data-lang-key="s1_t">Строительство дорог</h3><p data-lang-key="s1_p">Новая дорога с подготовкой основания и качественным покрытием.</p></article>
+                    <article class="category-item"><span>02</span><h3 data-lang-key="s2_t">Асфальтирование дворов</h3><p data-lang-key="s2_p">Парковки, придворные территории и внутриквартальные проезды.</p></article>
+                    <article class="category-item"><span>03</span><h3 data-lang-key="s3_t">Тротуары</h3><p data-lang-key="s3_p">Благоустройство пешеходных зон и подъездов.</p></article>
+                    <article class="category-item"><span>04</span><h3 data-lang-key="s4_t">Ремонт покрытия</h3><p data-lang-key="s4_p">Ямочный ремонт и восстановление изношенного асфальта.</p></article>
                 </div>
             </div>
         </section>
 
         <section class="section works-section" id="works">
             <div class="container">
-                <div class="section-heading"><span class="eyebrow">РЕАЛИЗОВАННЫЕ ПРОЕКТЫ</span><h2>Качество видно в каждой детали</h2></div>
-                <div class="slider-wrapper">
+                <div class="section-heading"><span class="eyebrow" data-lang-key="works_eyebrow">РЕАЛИЗОВАННЫЕ ПРОЕКТЫ</span><h2 data-lang-key="works_title">Качество видно в каждой детали</h2></div>
+                <div class="slider-wrapper" id="sliderWrapper" aria-roledescription="carousel">
                     <div class="slider" id="slider">
-                        <article class="slide"><div class="slide-number">01</div><h3>Дорожное покрытие</h3><p>Современное оборудование и точный контроль толщины слоя.</p></article>
-                        <article class="slide"><div class="slide-number">02</div><h3>Городские объекты</h3><p>Работы в плотном графике с соблюдением сроков и безопасности.</p></article>
-                        <article class="slide"><div class="slide-number">03</div><h3>Благоустройство</h3><p>Аккуратная подготовка оснований и ровная укладка асфальта.</p></article>
+                        <article class="slide"><div class="slide-number">01</div><h3 data-lang-key="w1_t">Дорожное покрытие</h3><p data-lang-key="w1_p">Современное оборудование и точный контроль толщины слоя.</p></article>
+                        <article class="slide"><div class="slide-number">02</div><h3 data-lang-key="w2_t">Городские объекты</h3><p data-lang-key="w2_p">Работы в плотном графике с соблюдением сроков и безопасности.</p></article>
+                        <article class="slide"><div class="slide-number">03</div><h3 data-lang-key="w3_t">Благоустройство</h3><p data-lang-key="w3_p">Аккуратная подготовка оснований и ровная укладка асфальта.</p></article>
                     </div>
-                    <button class="slider-arrow" id="prevBtn" type="button" aria-label="Предыдущий слайд">←</button>
-                    <button class="slider-arrow next" id="nextBtn" type="button" aria-label="Следующий слайд">→</button>
+                    <button class="slider-arrow" id="prevBtn" type="button" data-lang-aria="aria_prev" aria-label="Предыдущий слайд">←</button>
+                    <button class="slider-arrow next" id="nextBtn" type="button" data-lang-aria="aria_next" aria-label="Следующий слайд">→</button>
                     <div class="dots" id="dots"></div>
                 </div>
             </div>
@@ -80,40 +87,62 @@
 
         <section class="section" id="about">
             <div class="container about-grid">
-                <div><span class="eyebrow">О BLACK ROAD</span><h2>Надёжный подрядчик с собственным парком техники</h2></div>
-                <div class="about-copy"><p>Мы выполняем комплексные дорожные работы: от обследования и подготовки основания до укладки асфальтобетонного покрытия.</p><ul><li>Контроль качества на каждом этапе</li><li>Современная техника и опытные специалисты</li><li>Гарантия на выполненные работы</li></ul></div>
+                <div><span class="eyebrow" data-lang-key="about_eyebrow">О BLACK ROAD</span><h2 data-lang-key="about_title">Надёжный подрядчик с собственным парком техники</h2></div>
+                <div class="about-copy"><p data-lang-key="about_p">Мы выполняем комплексные дорожные работы: от обследования и подготовки основания до укладки асфальтобетонного покрытия.</p><ul><li data-lang-key="about_li1">Контроль качества на каждом этапе</li><li data-lang-key="about_li2">Современная техника и опытные специалисты</li><li data-lang-key="about_li3">Гарантия на выполненные работы</li></ul></div>
             </div>
         </section>
 
-        <section class="section calculator-section">
+        <section class="section calculator-section" id="calculator">
             <div class="container">
                 <div class="calculator-box">
-                    <div><span class="eyebrow">ПРЕДВАРИТЕЛЬНЫЙ РАСЧЁТ</span><h2>Узнайте примерную стоимость</h2></div>
+                    <div><span class="eyebrow" data-lang-key="calc_eyebrow">ПРЕДВАРИТЕЛЬНЫЙ РАСЧЁТ</span><h2 data-lang-key="calc_title">Узнайте примерную стоимость</h2></div>
                     <div class="calc-grid">
-                        <label>Тип работ<select id="workType"><option value="road">Строительство дороги</option><option value="yard">Асфальтирование двора</option><option value="sidewalk">Тротуар</option><option value="repair">Ремонт покрытия</option></select></label>
-                        <label>Площадь, м²<input id="area" type="number" min="1" max="100000" placeholder="Например, 500"></label>
-                        <label>Материал<select id="material"><option value="asphalt">Асфальтобетон</option><option value="crushed">Щебень</option><option value="bitumen">Битумная смесь</option></select></label>
-                        <button class="btn btn-primary" id="calcBtn" type="button">Рассчитать</button>
+                        <label><span data-lang-key="calc_type">Тип работ</span>
+                            <select id="workType">
+                                <option value="road" data-lang-key="calc_t_road">Строительство дороги</option>
+                                <option value="yard" data-lang-key="calc_t_yard">Асфальтирование двора</option>
+                                <option value="sidewalk" data-lang-key="calc_t_sidewalk">Тротуар</option>
+                                <option value="repair" data-lang-key="calc_t_repair">Ремонт покрытия</option>
+                            </select>
+                        </label>
+                        <label><span data-lang-key="calc_area">Площадь, м²</span><input id="area" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="Например, 500" data-lang-placeholder="calc_area_ph"></label>
+                        <label><span data-lang-key="calc_material">Материал</span>
+                            <select id="material">
+                                <option value="asphalt" data-lang-key="calc_m_asphalt">Асфальтобетон</option>
+                                <option value="crushed" data-lang-key="calc_m_crushed">Щебень</option>
+                                <option value="bitumen" data-lang-key="calc_m_bitumen">Битумная смесь</option>
+                            </select>
+                        </label>
+                        <button class="btn btn-primary" id="calcBtn" type="button" data-lang-key="calc_btn">Рассчитать</button>
                     </div>
-                    <div class="calc-result">Итого: <strong id="calcPrice">— сум</strong></div>
+                    <p class="field-error" id="calcError" role="alert" hidden></p>
+                    <div class="calc-result" aria-live="polite"><span data-lang-key="calc_total">Итого:</span> <strong id="calcPrice">—</strong></div>
+                    <p class="calc-note" data-lang-key="calc_note">Предварительная оценка. Точную стоимость назовём после осмотра объекта.</p>
                 </div>
             </div>
         </section>
 
         <section class="section contact-section" id="contacts">
             <div class="container contact-grid">
-                <div><span class="eyebrow">СВЯЖИТЕСЬ С НАМИ</span><h2>Обсудим ваш проект</h2><p>Оставьте заявку, и мы перезвоним для уточнения деталей.</p><div class="contact-details"><a href="tel:+998900000000">+998 90 000 00 00</a><a href="mailto:info@blackroad.uz">info@blackroad.uz</a></div></div>
-                <form class="contact-form" id="tgForm">
-                    <label for="userName">Ваше имя</label><input id="userName" name="name" type="text" minlength="2" maxlength="50" required>
-                    <label for="userPhone">Телефон</label><input id="userPhone" name="phone" type="tel" placeholder="+998 90 000 00 00" required>
-                    <button class="btn btn-primary" type="submit">Отправить заявку</button>
+                <div><span class="eyebrow" data-lang-key="contact_eyebrow">СВЯЖИТЕСЬ С НАМИ</span><h2 data-lang-key="contact_title">Обсудим ваш проект</h2><p data-lang-key="contact_p">Оставьте заявку, и мы перезвоним для уточнения деталей.</p><div class="contact-details"><a href="tel:+998900000000">+998 90 000 00 00</a><a href="mailto:info@blackroad.uz">info@blackroad.uz</a></div></div>
+                <form class="contact-form" id="tgForm" novalidate>
+                    <label for="userName" data-lang-key="form_name">Ваше имя</label>
+                    <input id="userName" name="name" type="text" minlength="2" maxlength="50" autocomplete="name" required>
+                    <label for="userPhone" data-lang-key="form_phone">Телефон</label>
+                    <input id="userPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 000 00 00" maxlength="20" required>
+                    <label for="userMessage" data-lang-key="form_message">Комментарий (необязательно)</label>
+                    <textarea id="userMessage" name="message" rows="3" maxlength="1000" placeholder="Что и где нужно сделать?" data-lang-placeholder="form_message_ph"></textarea>
+                    <!-- honeypot: скрыто от людей, ловит ботов -->
+                    <div class="hp" aria-hidden="true"><label>Website<input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+                    <button class="btn btn-primary" id="submitBtn" type="submit" data-lang-key="form_submit">Отправить заявку</button>
+                    <p class="form-status" id="formStatus" role="status" aria-live="polite" hidden></p>
                 </form>
             </div>
         </section>
     </main>
 
-    <button class="scroll-top" id="scrollTopBtn" type="button" aria-label="Наверх">↑</button>
-    <footer class="footer"><div class="container"><a class="logo" href="#home"><span class="logo-mark">BR</span><span>BLACK <b>ROAD</b></span></a><p>© 2026 BLACK ROAD. Все права защищены.</p></div></footer>
+    <button class="scroll-top" id="scrollTopBtn" type="button" data-lang-aria="aria_top" aria-label="Наверх">↑</button>
+    <footer class="footer"><div class="container"><a class="logo" href="#home"><span class="logo-mark">BR</span><span>BLACK <b>ROAD</b></span></a><p data-lang-key="footer_rights">© 2026 BLACK ROAD. Все права защищены.</p></div></footer>
     <script src="/js/i18n.js"></script>
     <script src="/js/main.js"></script>
 </body>
