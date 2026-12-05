@@ -16,13 +16,18 @@ const { validateContact, buildTelegramText, sendToTelegram, escapeHtml } = requi
 const { contactHandler } = require('../routes/contact');
 const { calculatorHandler } = require('../routes/calculator');
 const rateLimit = require('../middleware/rateLimit');
+const security = require('../middleware/security');
+const errorHandler = require('../middleware/errorHandler');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 
 function fakeRes() {
     return {
         statusCode: 200, body: null, headers: {},
         status(c) { this.statusCode = c; return this; },
         json(b) { this.body = b; return this; },
-        set(k, v) { this.headers[k] = v; return this; }
+        set(k, v) { if (typeof k === 'object') Object.assign(this.headers, k); else this.headers[k] = v; return this; }
     };
 }
 
@@ -121,4 +126,67 @@ test('rateLimit: блокирует после лимита', () => {
         if (i === 2) assert.equal(res.statusCode, 429);
     }
     assert.equal(passed, 2);
+});
+
+test('коды ошибок: калькулятор и заявка отдают стабильные code для перевода', () => {
+    assert.deepEqual(calculate({ workType: 'x', area: 0, material: 'y' }).codes, ['bad_work_type', 'bad_material', 'bad_area']);
+    assert.deepEqual(validateContact({ name: 'А', phone: '1' }).codes, ['bad_name', 'bad_phone']);
+
+    let res = fakeRes();
+    calculatorHandler({ body: { workType: 'road', area: -1, material: 'asphalt' } }, res);
+    assert.equal(res.body.code, 'bad_area');
+
+    res = fakeRes();
+    rateLimit({ windowMs: 1000, max: 0 })({ ip: '2.2.2.2' }, res, () => {});
+    assert.equal(res.statusCode, 429);
+    assert.equal(res.body.code, 'rate_limited');
+});
+
+test('errorHandler: битый JSON → 400 с кодом, 500 не раскрывает детали', () => {
+    let res = fakeRes();
+    errorHandler({ status: 400, message: 'Unexpected token' }, {}, res, () => {});
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.code, 'bad_request');
+    assert.ok(!res.body.error.includes('Unexpected'));
+
+    const origErr = console.error; console.error = () => {};
+    try {
+        res = fakeRes();
+        errorHandler(new Error('db password leaked'), {}, res, () => {});
+    } finally { console.error = origErr; }
+    assert.equal(res.statusCode, 500);
+    assert.ok(!JSON.stringify(res.body).includes('leaked'));
+});
+
+test('security: HSTS только за HTTPS', () => {
+    const run = (headers) => {
+        const res = fakeRes();
+        security({ secure: false, get: (h) => headers[h.toLowerCase()] }, res, () => {});
+        return res.headers;
+    };
+    assert.ok(!('Strict-Transport-Security' in run({})));
+    assert.ok('Strict-Transport-Security' in run({ 'x-forwarded-proto': 'https' }));
+    assert.match(run({})['Content-Security-Policy'], /default-src 'self'/);
+});
+
+test('переводы: во всех языках одинаковый набор ключей, а все ключи из HTML существуют', () => {
+    const root = path.join(__dirname, '..', '..', 'public');
+    const sandbox = {
+        window: {}, navigator: { languages: ['ru'] }, CustomEvent: function () {},
+        localStorage: { getItem: () => null, setItem() {} },
+        document: { readyState: 'complete', querySelectorAll: () => [], querySelector: () => null, documentElement: {}, dispatchEvent() {}, addEventListener() {} }
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'js', 'i18n.js'), 'utf8'), sandbox);
+    const T = sandbox.window.I18N.translations;
+    const ruKeys = Object.keys(T.ru).sort();
+    for (const lang of ['uz', 'en']) assert.deepEqual(Object.keys(T[lang]).sort(), ruKeys, `язык ${lang}`);
+
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    const used = [...html.matchAll(/data-lang-(?:key|placeholder|aria)="([^"]+)"/g)].map((m) => m[1]);
+    for (const key of used) assert.ok(key in T.ru, `нет перевода для ${key}`);
+
+    // каждый code, который отдаёт бэкенд, должен иметь перевод err_<code>
+    for (const code of ['bad_area', 'bad_work_type', 'bad_material', 'bad_name', 'bad_phone', 'bad_message', 'rate_limited', 'unavailable', 'send_failed']) {
+        assert.ok(`err_${code}` in T.ru, `нет err_${code}`);
+    }
 });

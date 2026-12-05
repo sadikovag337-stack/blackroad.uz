@@ -21,9 +21,10 @@ app.use(security);
 app.use(express.json({ limit: '10kb' }));
 
 // Статика (фронтенд). Фронтенд и API на одном origin, поэтому CORS не нужен.
-app.use(express.static(PUBLIC_DIR, { maxAge: '1h', extensions: ['html'] }));
+app.use(express.static(PUBLIC_DIR, { maxAge: '1h', extensions: ['html'], index: 'index.html' }));
 
-// API
+// API: ответы не кэшируем
+app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use('/api/contact', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, message: 'Слишком много заявок. Попробуйте позже.' }), contactRoutes);
 app.use('/api/calculator', rateLimit({ windowMs: 60 * 1000, max: 60 }), calculatorRoutes);
 

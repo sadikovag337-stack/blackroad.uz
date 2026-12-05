@@ -9,24 +9,26 @@ function escapeHtml(value) {
         .replace(/>/g, '&gt;');
 }
 
-/** Валидация заявки. Возвращает { ok, errors, data }. */
+/** Валидация заявки. Возвращает { ok, errors, codes, data }. */
 function validateContact(body) {
     const src = body || {};
     const name = String(src.name || '').trim();
     const phone = String(src.phone || '').trim();
     const message = String(src.message || '').trim();
     const errors = [];
+    const codes = [];
+    const fail = (code, message) => { codes.push(code); errors.push(message); };
 
-    if (name.length < 2 || name.length > 50) errors.push('Имя должно содержать от 2 до 50 символов');
+    if (name.length < 2 || name.length > 50) fail('bad_name', 'Имя должно содержать от 2 до 50 символов');
 
     const digits = phone.replace(/\D/g, '');
     if (!PHONE_RE.test(phone) || digits.length < 9 || digits.length > 15) {
-        errors.push('Неверный формат телефона');
+        fail('bad_phone', 'Неверный формат телефона');
     }
 
-    if (message.length > 1000) errors.push('Сообщение слишком длинное (максимум 1000 символов)');
+    if (message.length > 1000) fail('bad_message', 'Сообщение слишком длинное (максимум 1000 символов)');
 
-    return { ok: errors.length === 0, errors, data: { name, phone, message } };
+    return { ok: errors.length === 0, errors, codes, data: { name, phone, message } };
 }
 
 /** Текст сообщения для Telegram (parse_mode=HTML, пользовательский ввод экранирован). */
@@ -39,7 +41,7 @@ function buildTelegramText({ name, phone, message }, date = new Date()) {
     ];
     if (message) lines.push(`📝 Сообщение: ${escapeHtml(message)}`);
     lines.push('', `🕐 ${date.toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent' })}`);
-    return lines.join('\n');
+    return lines.join('\n').slice(0, 4000);
 }
 
 /** Отправка в Telegram через встроенный fetch (Node 18+). */

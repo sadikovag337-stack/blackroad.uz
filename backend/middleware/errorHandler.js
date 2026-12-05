@@ -8,6 +8,7 @@ module.exports = function errorHandler(err, req, res, next) {
 
     res.status(status).json({
         success: false,
-        error: status >= 500 ? 'Внутренняя ошибка сервера' : (err.expose ? err.message : 'Некорректный запрос')
+        error: status >= 500 ? 'Внутренняя ошибка сервера' : (err.expose ? err.message : 'Некорректный запрос'),
+        code: status >= 500 ? 'server_error' : 'bad_request'
     });
 };

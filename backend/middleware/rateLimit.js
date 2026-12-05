@@ -25,7 +25,7 @@ function rateLimit({ windowMs, max, message = 'Слишком много зап�
         entry.count += 1;
         if (entry.count > max) {
             res.set('Retry-After', String(Math.ceil((entry.reset - now) / 1000)));
-            return res.status(429).json({ success: false, error: message });
+            return res.status(429).json({ success: false, error: message, code: 'rate_limited' });
         }
         next();
     };

@@ -22,7 +22,12 @@
     if (burger && nav) {
         burger.addEventListener('click', () => setMenu(!nav.classList.contains('active')));
         nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && nav.classList.contains('active')) { setMenu(false); burger.focus(); }
+        });
+        document.addEventListener('click', (e) => {
+            if (nav.classList.contains('active') && !nav.contains(e.target) && !burger.contains(e.target)) setMenu(false);
+        });
     }
 
     // ---------- 2. Кнопка «Наверх» ----------
@@ -47,6 +52,12 @@
         const dots = [];
         let current = 0;
         let timer = null;
+
+        slides.forEach((slide, i) => {
+            slide.setAttribute('role', 'group');
+            slide.setAttribute('aria-roledescription', 'slide');
+            slide.setAttribute('aria-label', `${i + 1} / ${total}`);
+        });
 
         slides.forEach((_, i) => {
             const dot = document.createElement('button');
@@ -136,15 +147,31 @@
     }
 
     // ---------- helpers ----------
-    async function postJSON(url, payload) {
+    async function postJSON(url, payload, timeoutMs = 10000) {
         const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined
         });
         let data = {};
         try { data = await res.json(); } catch (e) { /* пустой/не-JSON ответ */ }
         return { res, data };
+    }
+
+    // Текст ошибки на текущем языке: сервер отдаёт стабильный code (bad_phone, rate_limited, ...)
+    function errorText(data) {
+        const key = data && data.code ? `err_${data.code}` : '';
+        return key && window.I18N && window.I18N.has(key) ? t(key) : t('err_generic');
+    }
+
+    function networkErrorText(err) {
+        return err && (err.name === 'TimeoutError' || err.name === 'AbortError') ? t('err_timeout') : t('err_network');
+    }
+
+    function markInvalid(input, invalid) {
+        if (!input) return;
+        if (invalid) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
     }
 
     // ---------- 6. Калькулятор ----------
@@ -176,10 +203,12 @@
 
             if (!raw || !Number.isInteger(area) || area < 1 || area > 100000) {
                 lastTotal = null; renderPrice();
+                markInvalid(areaInput, true);
                 showCalcError(t('err_area'));
                 areaInput.focus();
                 return;
             }
+            markInvalid(areaInput, false);
 
             calcBtn.disabled = true;
             try {
@@ -188,10 +217,11 @@
                     lastTotal = data.data.total;
                     renderPrice();
                 } else {
-                    showCalcError(t('err_generic'));
+                    lastTotal = null; renderPrice();
+                    showCalcError(errorText(data));
                 }
             } catch (e) {
-                showCalcError(t('err_network'));
+                showCalcError(networkErrorText(e));
             } finally {
                 calcBtn.disabled = false;
             }
@@ -199,6 +229,15 @@
 
         calcBtn.addEventListener('click', calculate);
         areaInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') calculate(); });
+
+        // Параметры изменились — прежняя сумма уже неверна, не показываем её
+        ['workType', 'material', 'area'].forEach((id) => {
+            document.getElementById(id).addEventListener('input', () => {
+                if (lastTotal !== null) { lastTotal = null; renderPrice(); }
+                markInvalid(areaInput, false);
+                showCalcError('');
+            });
+        });
         document.addEventListener('languagechange', () => { renderPrice(); if (!calcError.hidden) showCalcError(''); });
     }
 
@@ -223,9 +262,13 @@
             const message = form.elements.message.value.trim();
             const website = form.elements.website.value;
 
-            if (name.length < 2 || phone.replace(/\D/g, '').length < 9) {
+            const nameBad = name.length < 2;
+            const phoneBad = phone.replace(/\D/g, '').length < 9;
+            markInvalid(form.elements.name, nameBad);
+            markInvalid(form.elements.phone, phoneBad);
+            if (nameBad || phoneBad) {
                 setStatus(t('form_fill'), 'error');
-                (name.length < 2 ? form.elements.name : form.elements.phone).focus();
+                (nameBad ? form.elements.name : form.elements.phone).focus();
                 return;
             }
 
@@ -237,16 +280,17 @@
                     setStatus(t('form_ok'), 'success');
                     form.reset();
                 } else {
-                    // текст ошибки сервера приходит на русском — показываем его как есть
-                    setStatus('❌ ' + (data.error || t('err_generic')), 'error');
+                    setStatus('❌ ' + errorText(data), 'error');
                 }
             } catch (err) {
-                setStatus('❌ ' + t('err_network'), 'error');
+                setStatus('❌ ' + networkErrorText(err), 'error');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = t('form_submit');
             }
         });
+
+        form.addEventListener('input', (e) => markInvalid(e.target, false));
 
         document.addEventListener('languagechange', () => { if (!submitBtn.disabled) submitBtn.textContent = t('form_submit'); });
     }

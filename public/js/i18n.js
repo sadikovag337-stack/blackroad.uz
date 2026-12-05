@@ -46,6 +46,16 @@
             err_area: 'Введите площадь — целое число от 1 до 100 000.',
             err_network: 'Ошибка сети. Проверьте подключение и попробуйте снова.',
             err_generic: 'Что-то пошло не так. Попробуйте позже.',
+            err_bad_area: 'Введите площадь — целое число от 1 до 100 000.',
+            err_bad_work_type: 'Выберите тип работ из списка.',
+            err_bad_material: 'Выберите материал из списка.',
+            err_bad_name: 'Имя должно содержать от 2 до 50 символов.',
+            err_bad_phone: 'Проверьте номер телефона.',
+            err_bad_message: 'Комментарий слишком длинный (максимум 1000 символов).',
+            err_rate_limited: 'Слишком много запросов. Попробуйте чуть позже.',
+            err_unavailable: 'Сервис временно недоступен. Позвоните нам по телефону.',
+            err_send_failed: 'Не удалось отправить заявку. Попробуйте позже или позвоните нам.',
+            err_timeout: 'Сервер не отвечает. Попробуйте ещё раз.',
 
             contact_eyebrow: 'СВЯЖИТЕСЬ С НАМИ', contact_title: 'Обсудим ваш проект',
             contact_p: 'Оставьте заявку, и мы перезвоним для уточнения деталей.',
@@ -93,6 +103,16 @@
             err_area: 'Maydonni kiriting — 1 dan 100 000 gacha butun son.',
             err_network: 'Tarmoq xatosi. Ulanishni tekshirib, qayta urinib ko‘ring.',
             err_generic: 'Nimadir xato ketdi. Keyinroq urinib ko‘ring.',
+            err_bad_area: 'Maydonni kiriting — 1 dan 100 000 gacha butun son.',
+            err_bad_work_type: 'Ish turini ro‘yxatdan tanlang.',
+            err_bad_material: 'Materialni ro‘yxatdan tanlang.',
+            err_bad_name: 'Ism 2 dan 50 tagacha belgidan iborat bo‘lishi kerak.',
+            err_bad_phone: 'Telefon raqamini tekshiring.',
+            err_bad_message: 'Izoh juda uzun (ko‘pi bilan 1000 belgi).',
+            err_rate_limited: 'So‘rovlar juda ko‘p. Birozdan keyin urinib ko‘ring.',
+            err_unavailable: 'Xizmat vaqtincha ishlamayapti. Bizga qo‘ng‘iroq qiling.',
+            err_send_failed: 'Arizani yuborib bo‘lmadi. Keyinroq urinib ko‘ring yoki qo‘ng‘iroq qiling.',
+            err_timeout: 'Server javob bermayapti. Qayta urinib ko‘ring.',
 
             contact_eyebrow: 'BIZ BILAN BOG‘LANING', contact_title: 'Loyihangizni muhokama qilamiz',
             contact_p: 'Ariza qoldiring, tafsilotlarni aniqlashtirish uchun sizga qo‘ng‘iroq qilamiz.',
@@ -140,6 +160,16 @@
             err_area: 'Enter the area — a whole number from 1 to 100,000.',
             err_network: 'Network error. Check your connection and try again.',
             err_generic: 'Something went wrong. Please try again later.',
+            err_bad_area: 'Enter the area — a whole number from 1 to 100,000.',
+            err_bad_work_type: 'Choose a type of work from the list.',
+            err_bad_material: 'Choose a material from the list.',
+            err_bad_name: 'The name must be 2 to 50 characters long.',
+            err_bad_phone: 'Please check the phone number.',
+            err_bad_message: 'The comment is too long (1,000 characters max).',
+            err_rate_limited: 'Too many requests. Please try again in a moment.',
+            err_unavailable: 'The service is temporarily unavailable. Please call us.',
+            err_send_failed: 'Could not send your request. Please try again later or call us.',
+            err_timeout: 'The server is not responding. Please try again.',
 
             contact_eyebrow: 'CONTACT US', contact_title: 'Let’s discuss your project',
             contact_p: 'Leave a request and we will call you back to clarify the details.',
@@ -161,6 +191,20 @@
     }
 
     let current = 'ru';
+
+    // Язык по умолчанию: сохранённый выбор → язык браузера (uz/ru/en) → русский
+    function detectLang() {
+        const saved = safeStorage('get');
+        if (translations[saved]) return saved;
+        const langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+        for (const l of langs) {
+            const code = String(l).slice(0, 2).toLowerCase();
+            if (translations[code]) return code;
+        }
+        return 'ru';
+    }
+
+    const has = (key) => Boolean(translations[current] && translations[current][key]) || Boolean(translations.ru[key]);
 
     function t(key) {
         return (translations[current] && translations[current][key]) || translations.ru[key] || key;
@@ -196,14 +240,13 @@
         catch (e) { return String(n); }
     }
 
-    window.I18N = { t, setLang, formatNumber, getLang: () => current, translations };
+    window.I18N = { t, has, setLang, formatNumber, getLang: () => current, translations };
 
     function initI18n() {
         document.querySelectorAll('.lang-btn').forEach(btn => {
             btn.addEventListener('click', () => setLang(btn.dataset.lang));
         });
-        const saved = safeStorage('get');
-        setLang(translations[saved] ? saved : 'ru');
+        setLang(detectLang());
     }
 
     if (document.readyState === 'loading') {
